@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز مجموعات أستاذة نسمة</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Tahoma', 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        .container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 100%; max-width: 450px; text-align: center; position: relative; overflow: hidden; }
+        
+        h1, h2 { color: #333; }
+        .teacher-note { position: absolute; top: 15px; left: 15px; font-size: 12px; color: #888; font-weight: bold; border: 1px solid #ddd; padding: 4px 8px; border-radius: 4px; }
+        
+        .welcome-screen { display: block; }
+        h1 { margin-top: 50px; font-size: 32px; color: #2c3e50; }
+        p.subtitle { color: #666; margin-top: 10px; }
+        
+        .start-btn { background: #6c5ce7; color: white; border: none; padding: 15px 40px; font-size: 18px; border-radius: 30px; cursor: pointer; margin-top: 40px; transition: all 0.3s; box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4); }
+        .start-btn:hover { background: #5a4bcf; transform: translateY(-2px); }
+
+        .groups-screen { display: none; }
+        h2 { margin-bottom: 25px; color: #444; }
+        
+        .student-info { margin-bottom: 20px; text-align: right; }
+        .student-info label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; font-size: 14px; }
+        .student-info input { width: 100%; padding: 12px; margin-bottom: 10px; border: 2px solid #eee; border-radius: 10px; font-size: 16px; text-align: center; transition: 0.3s; }
+        .student-info input:focus { border-color: #6c5ce7; outline: none; }
+        
+        .group-card { background: #f8f9fa; border: 2px solid #e9ecef; padding: 15px; margin-bottom: 12px; border-radius: 12px; cursor: pointer; transition: all 0.2s; text-align: right; display: flex; justify-content: space-between; align-items: center; }
+        .group-card:hover { border-color: #6c5ce7; transform: translateX(-5px); }
+        
+        .group-title { font-weight: bold; color: #333; font-size: 17px; }
+        .group-days { color: #6c5ce7; font-weight: bold; font-size: 14px; display: block; }
+        .group-time { color: #e17055; font-weight: bold; font-size: 15px; display: block; margin-top: 3px; }
+        
+        .submit-btn { background: #00b894; color: white; border: none; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 20px; display: none; transition: 0.3s; box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3); }
+        .submit-btn:hover { background: #00a884; }
+        
+        .selected { border-color: #00b894 !important; background: #e6fffa !important; border-left: 5px solid #00b894; }
+
+        .success-msg { display: none; color: #00b894; font-size: 20px; font-weight: bold; margin-top: 20px; }
+        .error-msg { display: none; color: #d63031; font-size: 16px; margin-top: 15px; padding: 10px; background: #ffeaea; border-radius: 8px; }
+
+        .whatsapp-btn { background: #25D366; color: white; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; margin: 10px 5px; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .whatsapp-btn:hover { background: #128C7E; transform: scale(1.05); }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #25D366;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- شاشة الترحيب -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <div class="teacher-note">أستاذة نسمة</div>
+        <h1>أهلاً بالطالب 👋</h1>
+        <p class="subtitle">احجز مجموعتك الآن وتواصل مع أستاذة بسهولة</p>
+        <button class="start-btn" onclick="showGroups()">احجز الآن</button>
+    </div>
+
+    <!-- شاشة اختيار المجموعة -->
+    <div id="groupsScreen" class="groups-screen">
+        <h2>اختر مجموعتك المناسبة</h2>
+        
+        <div class="student-info">
+            <label>اسم الطالب الثلاثي:</label>
+            <input type="text" id="studentName" placeholder="مثال: أحمد محمد علي" required>
+            
+            <label>رقم جوال الطالب:</label>
+            <input type="tel" id="studentPhone" placeholder="01xxxxxxxxx" required>
+            
+            <label>رقم ولي الأمر:</label>
+            <input type="tel" id="parentPhone" placeholder="01xxxxxxxxx" required>
+        </div>
+
+        <!-- المجموعة الأولى -->
+        <div class="group-card" onclick="selectGroup('المجموعة الأولى', 'السبت والإثنين والأربعاء - الساعة الثانية ظهراً', this)">
+            <span class="group-title">المجموعة الأولى</span>
+            <div>
+                <span class="group-days">السبت، الإثنين، الأربعاء</span>
+                <span class="group-time">الساعة الثانية ظهراً</span>
+            </div>
+        </div>
+        
+        <!-- المجموعة الثانية -->
+        <div class="group-card" onclick="selectGroup('المجموعة الثانية', 'السبت والإثنين والأربعاء - الساعة السادسة مساءً', this)">
+            <span class="group-title">المجموعة الثانية</span>
+            <div>
+                <span class="group-days">السبت، الإثنين، الأربعاء</span>
+                <span class="group-time">الساعة السادسة مساءً</span>
+            </div>
+        </div>
+        
+        <!-- المجموعة الثالثة -->
+        <div class="group-card" onclick="selectGroup('المجموعة الثالثة', 'الأحد والثلاثاء والخميس - الساعة الثانية ظهراً', this)">
+            <span class="group-title">المجموعة الثالثة</span>
+            <div>
+                <span class="group-days">الأحد، الثلاثاء، الخميس</span>
+                <span class="group-time">الساعة الثانية ظهراً</span>
+            </div>
+        </div>
+        
+        <!-- المجموعة الرابعة -->
+        <div class="group-card" onclick="selectGroup('المجموعة الرابعة', 'الأحد والثلاثاء والخميس - الساعة الرابعة عصراً', this)">
+            <span class="group-title">المجموعة الرابعة</span>
+            <div>
+                <span class="group-days">الأحد، الثلاثاء، الخميس</span>
+                <span class="group-time">الساعة الرابعة عصراً</span>
+            </div>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+        
+        <button class="submit-btn" id="submitBtn" onclick="sendData()">تأكيد الحجز</button>
+    </div>
+    
+    <!-- رسالة النجاح -->
+    <div id="successMsg" class="success-msg">
+        <div class="loading-spinner" id="loadingSpinner"></div>
+        <div id="successContent" style="display: none;">
+            <div style="font-size: 40px;">🎉</div>
+            تم الحجز بنجاح!<br>
+            <span id="bookingDetails" style="font-size: 14px; color: #666; display: block; margin: 15px 0;"></span>
+            
+            <!-- أزرار الواتساب -->
+            <div class="whatsapp-actions" style="margin-top: 20px;">
+                <button class="whatsapp-btn" onclick="sendWhatsAppToParent()">
+                    📱 إرسال تأكيد ولي الأمر
+                </button>
+                <br>
+                <button class="whatsapp-btn" style="background: #e84393;" onclick="resetForm()">
+                    🔄 حجز جديد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== إعدادات المعلمة ====================
+    const TEACHER_PHONE = "201012661747";
+    // =================================================
+
+    // رابط جوجل سكريبت
+    const SUBMIT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+
+    let selectedGroupInfo = "";
+    let selectedGroupName = "";
+    let studentNameValue = "";
+    let studentPhoneValue = "";
+    let parentPhoneValue = "";
+
+    function showGroups() {
+        document.getElementById('welcomeScreen').style.display = 'none';
+        document.getElementById('groupsScreen').style.display = 'block';
+    }
+
+    function selectGroup(groupName, groupTime, element) {
+        let cards = document.querySelectorAll('.group-card');
+        cards.forEach(card => card.classList.remove('selected'));
+        
+        element.classList.add('selected');
+        selectedGroupName = groupName;
+        selectedGroupInfo = groupName + " (" + groupTime + ")";
+        
+        document.getElementById('submitBtn').style.display = 'block';
+        hideError();
+    }
+
+    function showError(msg) {
+        const errorDiv = document.getElementById('errorMsg');
+        errorDiv.innerText = msg;
+        errorDiv.style.display = 'block';
+    }
+
+    function hideError() {
+        document.getElementById('errorMsg').style.display = 'none';
+    }
+
+    function normalizePhone(phone) {
+        return phone.replace(/[^0-9]/g, '');
+    }
+
+    function formatPhoneForWhatsApp(phone) {
+        let normalized = normalizePhone(phone);
+        if (normalized.startsWith('20')) {
+            return normalized;
+        } else if (normalized.startsWith('0')) {
+            return '20' + normalized.substring(1);
+        }
+        return normalized;
+    }
+
+    function sendData() {
+        studentNameValue = document.getElementById('studentName').value.trim();
+        studentPhoneValue = normalizePhone(document.getElementById('studentPhone').value.trim());
+        parentPhoneValue = normalizePhone(document.getElementById('parentPhone').value.trim());
+
+        hideError();
+
+        if(!studentNameValue || !studentPhoneValue || !parentPhoneValue) {
+            showError('من فضلك أكمل جميع البيانات المطلوبة!');
+            return;
+        }
+        
+        if(studentPhoneValue.length < 10 || parentPhoneValue.length < 10) {
+            showError('أرقام الجوال غير صحيحة!');
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "جاري الإرسال...";
+        
+        fetch(SUBMIT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                name: studentNameValue, 
+                studentPhone: studentPhoneValue, 
+                parentPhone: parentPhoneValue,
+                group: selectedGroupInfo,
+                timestamp: new Date().toISOString()
+            })
+        }).then(() => {
+            document.getElementById('groupsScreen').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'block';
+            document.getElementById('successMsg').style.padding = '20px';
+            
+            setTimeout(() => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('successContent').style.display = 'block';
+                document.getElementById('bookingDetails').innerText = 
+                    `مرحباً ${studentNameValue}! ✅\n` +
+                    `المجموعة: ${selectedGroupName}\n` +
+                    `موعد الحصة: ${selectedGroupInfo.split('(')[1].replace(')', '')}`;
+                
+                sendWhatsAppToTeacher();
+                
+            }, 1500);
+            
+        }).catch(err => {
+            showError('حدث خطأ في الإرسال، تحقق من اتصالك بالإنترنت');
+            btn.innerText = "تأكيد الحجز";
+        });
+    }
+
+    // ==================== إرسال الواتساب ====================
+    
+    function sendWhatsAppToTeacher() {
+        const today = new Date().toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        const message = encodeURIComponent(
+            `🎉 حجز جديد! 🏫\n` +
+            `━━━━━━━━━━━━━━━━\n` +
+            `👤 اسم الطالب: ${studentNameValue}\n` +
+            `📱 رقم الطالب: ${studentPhoneValue}\n` +
+            `📞 رقم ولي الأمر: ${parentPhoneValue}\n` +
+            `📚 المجموعة: ${selectedGroupName}\n` +
+            `🕐 الموعد: ${selectedGroupInfo.split('(')[1].replace(')', '')}\n` +
+            `━━━━━━━━━━━━━━━━\n` +
+            `📅 تاريخ الحجز: ${today}\n` +
+            `✅ تم الحجز بنجاح!`
+        );
+        
+        const phone = formatPhoneForWhatsApp(TEACHER_PHONE);
+        
+        setTimeout(() => {
+            window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+        }, 2000);
+    }
+
+    function sendWhatsAppToParent() {
+        const message = encodeURIComponent(
+            `✅ تم حجز ابنكم ${studentNameValue} بنجاح!\n` +
+            `━━━━━━━━━━━━━━━━\n` +
+            `📚 المجموعة: ${selectedGroupName}\n` +
+            `🕐 الموعد: ${selectedGroupInfo.split('(')[1].replace(')', '')}\n` +
+            `━━━━━━━━━━━━━━━━\n` +
+            `شكراً لثقتكم بأستاذة نسمة 🌸\n` +
+            `نتظر ابنكم في أول حصة بحماس!`
+        );
+        
+        const phone = formatPhoneForWhatsApp(parentPhoneValue);
+        window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+    }
+
+    function resetForm() {
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
